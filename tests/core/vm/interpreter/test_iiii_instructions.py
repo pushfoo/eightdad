@@ -17,7 +17,7 @@ load_and_execute_instruction = pytest.helpers.load_and_execute_instruction
 
 
 @pytest.mark.parametrize("call_location", (0xF00, 0x500))
-def test_00ee_returns_to_last_location_plus_two(call_location):
+def test_00ee_returns_to_saved_address(call_location):
     """Return instruction returns to last location on the stack"""
     vm = VM()
     vm.stack_call(call_location)
@@ -27,7 +27,7 @@ def test_00ee_returns_to_last_location_plus_two(call_location):
         0x00EE, # return instruction
         load_point=call_location
     )
-    assert vm.program_counter == DEFAULT_EXECUTION_START + 2
+    assert vm.program_counter == DEFAULT_EXECUTION_START
 
 
 @pytest.mark.parametrize("call_location", (0xF00, 0x500))
@@ -50,5 +50,5 @@ def test_00e0_calls_vram_clear_screen():
     vm.video_ram = Mock(VideoRam)
 
     load_and_execute_instruction(vm, 0x00E0)
-    assert vm.video_ram.clear_screen.called_once()
+    vm.video_ram.clear_screen.assert_called_once_with()
 

@@ -239,7 +239,6 @@ class Chip8VirtualMachine:
         # set up execution-related state
 
         self.program_counter = execution_start
-        self.program_increment = 0  # how much PC will be incremented by
 
         self.i_register = 0
         self.v_registers = bytearray(16)
@@ -316,7 +315,7 @@ class Chip8VirtualMachine:
         """
         Sugar to skip instructions.
         """
-        self.program_increment += INSTRUCTION_LENGTH
+        self.program_counter += INSTRUCTION_LENGTH
 
     def handle_ixii(self):
         """
@@ -415,12 +414,10 @@ class Chip8VirtualMachine:
             self.i_register = nnn
 
         elif type_nibble == 0x2:  # call instruction
-            self.program_increment = 0
             self.stack_call(nnn)
 
 
         elif type_nibble == 0x1 or type_nibble == 0xB:  # jump instruction
-            self.program_increment = 0
             self.program_counter = nnn
             if type_nibble == 0xB:  # includes a shift
                 self.program_counter += self.v_registers[0]
@@ -530,7 +527,7 @@ class Chip8VirtualMachine:
 
     def stack_call(self, location: int) -> None:
         """
-        Jump to the passed location and put the current one onto the stack
+        Push the next instruction address and jump to the passed location
 
         :param location: where to jump to
         :return:
@@ -564,13 +561,11 @@ class Chip8VirtualMachine:
         to execute instruction based on waiting state.
 
         """
-        # reset bookeeping to defaults
-        self.program_increment = INSTRUCTION_LENGTH
         self.instruction_unhandled = False
-
-
-        # start interpretation
-        self.instruction_parser.decode(self.memory, self.program_counter)
+        instruction_address = self.program_counter
+        self.instruction_parser.decode(self.memory, instruction_address)
+        # Handlers see the next address, which is also the return address.
+        self.program_counter += INSTRUCTION_LENGTH
 
         pattern = self.instruction_parser.pattern
 
@@ -640,13 +635,11 @@ class Chip8VirtualMachine:
             self.instruction_unhandled = True
 
         if self.instruction_unhandled:
+            self.program_counter = instruction_address
             raise ValueError(
                 f"Unrecognized instruction "
                 f"{self.dump_current_pc_instruction_raw()}"
             )
-
-        # advance by any amount we need to
-        self.program_counter += self.program_increment
 
     def tick(self, dt: float = None) -> None:
         """

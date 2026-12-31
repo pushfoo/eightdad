@@ -3,7 +3,7 @@
 Tests for the innn instructions:
 
 * 1nnn, jump to nnn: set pc to nnn
-* 2nnn, call routine at nnn: push current location to stack, jump to nnn
+* 2nnn, call routine at nnn: push return address to stack, jump to nnn
 * Annn, set I to nnn
 * Bnnn, Jump to nnn + v0: set pc to nnn + v0
 
@@ -46,7 +46,7 @@ def test_2nnn_sets_program_counter_and_pushes_stack(memory_location):
     load_and_execute_instruction(vm, 0x2000, nnn=memory_location)
 
     assert vm.program_counter == memory_location
-    assert vm.stack_top == DEFAULT_EXECUTION_START
+    assert vm.stack_top == DEFAULT_EXECUTION_START + 2
     assert vm.stack_size == 1
 
 

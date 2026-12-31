@@ -32,7 +32,7 @@ def test_dxyn_calls_videoram_draw_correctly(x,y,n,i):
     load_and_execute_instruction(
         vm, 0xD000, x=x, y=y, n=n
     )
-    assert vm.video_ram.draw_sprite.called_once_with(
+    vm.video_ram.draw_sprite.assert_called_once_with(
         x, y, vm.memory, num_bytes=n, offset=i
     )
 
